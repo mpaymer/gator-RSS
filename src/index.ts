@@ -1,6 +1,7 @@
 import { exit } from "node:process";
 import { handlerLogin, handlerRegister } from "./commands/users";
 import { type CommandsRegistry, registerCommand, runCommand } from "./commands/commands";
+import { handlerReset } from "./commands/reset";
 
 async function main() {
     const rootArgs: string[] = process.argv.slice(2);
@@ -15,6 +16,7 @@ async function main() {
 
     registerCommand(cmdRegistry, "login", handlerLogin);
     registerCommand(cmdRegistry, "register", handlerRegister);
+    registerCommand(cmdRegistry, "reset", handlerReset);
 
     try {
         await runCommand(cmdRegistry, cmdName, ...cmdArgs);
