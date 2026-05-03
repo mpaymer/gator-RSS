@@ -1,8 +1,8 @@
 import { exit } from "node:process";
-import { handlerLogin } from "./commands/users";
+import { handlerLogin, handlerRegister } from "./commands/users";
 import { type CommandsRegistry, registerCommand, runCommand } from "./commands/commands";
 
-function main() {
+async function main() {
     const rootArgs: string[] = process.argv.slice(2);
     
     if (rootArgs.length < 1) {
@@ -13,10 +13,11 @@ function main() {
     const [cmdName, ...cmdArgs] = rootArgs;
     const cmdRegistry: CommandsRegistry = {};
 
-    registerCommand(cmdRegistry, "login", handlerLogin)
+    registerCommand(cmdRegistry, "login", handlerLogin);
+    registerCommand(cmdRegistry, "register", handlerRegister);
 
     try {
-        runCommand(cmdRegistry, cmdName, ...cmdArgs);
+        await runCommand(cmdRegistry, cmdName, ...cmdArgs);
     } catch (err) {
         if (err instanceof Error) {
             console.error(`Error running command ${cmdName}: ${err.message}`);
@@ -25,6 +26,8 @@ function main() {
         }
         exit(1);
     }
+
+    exit(0);
 }
 
 main();
