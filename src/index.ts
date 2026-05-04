@@ -1,5 +1,5 @@
 import { exit } from "node:process";
-import { handlerLogin, handlerRegister } from "./commands/users";
+import { handlerLogin, handlerRegister, handlerUsers } from "./commands/users";
 import { type CommandsRegistry, registerCommand, runCommand } from "./commands/commands";
 import { handlerReset } from "./commands/reset";
 
@@ -17,6 +17,7 @@ async function main() {
     registerCommand(cmdRegistry, "login", handlerLogin);
     registerCommand(cmdRegistry, "register", handlerRegister);
     registerCommand(cmdRegistry, "reset", handlerReset);
+    registerCommand(cmdRegistry, "users", handlerUsers);
 
     try {
         await runCommand(cmdRegistry, cmdName, ...cmdArgs);
