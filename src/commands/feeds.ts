@@ -1,6 +1,6 @@
 import { readConfig } from "src/config";
-import { createFeed } from "src/lib/db/queries/feeds";
-import { getUser } from "src/lib/db/queries/users";
+import { createFeed, getFeeds } from "src/lib/db/queries/feeds";
+import { getUser, getUserById } from "src/lib/db/queries/users";
 import { type User, Feed } from "src/lib/db/schema";
 
 export async function handlerAddFeed(cmdName: string, ...args: string[]) {
@@ -23,6 +23,30 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]) {
 
   // print info to console
   printFeed(user, createdFeed);
+}
+
+export async function handlerListFeeds(_: string) {
+  const feeds = await getFeeds();
+  if (feeds.length === 0) {
+    console.log("No feeds created yet.");
+  } else {
+    console.log("Feeds:");
+    const feedTable: {
+      "Feed Name": string;
+      "Feed URL": string;
+      "Created By": string;
+    }[] = [];
+    for (const feed of feeds) {
+      const feedCreator = await getUserById(feed.userId);
+      const feedTableRow = {
+        "Feed Name": feed.name,
+        "Feed URL": feed.url,
+        "Created By": feedCreator.name,
+      };
+      feedTable.push(feedTableRow);
+    }
+    console.table(feedTable);
+  }
 }
 
 function printFeed(user: User, feed: Feed) {
