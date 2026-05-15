@@ -1,4 +1,5 @@
 import { readConfig } from "src/config";
+import { createFeedFollow } from "src/lib/db/queries/feed_follows";
 import { createFeed, getFeeds } from "src/lib/db/queries/feeds";
 import { getUser, getUserById } from "src/lib/db/queries/users";
 import { type User, Feed } from "src/lib/db/schema";
@@ -20,6 +21,9 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]) {
 
   // create feed and connect current user
   const createdFeed = await createFeed(feedName, feedUrl, user.id);
+
+  // create a feed follow record for that user and feed
+  await createFeedFollow(user.id, createdFeed.id);
 
   // print info to console
   printFeed(user, createdFeed);
