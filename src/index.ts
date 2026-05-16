@@ -8,7 +8,11 @@ import {
 import { handlerReset } from "./commands/reset";
 import { handlerAgg } from "./commands/agg";
 import { handlerAddFeed, handlerListFeeds } from "./commands/feeds";
-import { handlerFollowFeed, handlerFollowing } from "./commands/feed_follows";
+import {
+  handlerFollowFeed,
+  handlerFollowing,
+  handlerUnfollowFeed,
+} from "./commands/feed_follows";
 import { middlewareLoggedIn } from "./lib/loginMiddleware";
 
 async function main() {
@@ -34,6 +38,11 @@ async function main() {
     cmdRegistry,
     "following",
     middlewareLoggedIn(handlerFollowing),
+  );
+  registerCommand(
+    cmdRegistry,
+    "unfollow",
+    middlewareLoggedIn(handlerUnfollowFeed),
   );
 
   try {
