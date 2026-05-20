@@ -1,14 +1,90 @@
+import { getNextFeedToFetch, markFeedFetched } from "src/lib/db/queries/feeds";
 import { fetchFeed } from "src/lib/rss";
 
-export async function handlerAgg(_: string) {
-  const feedURL = "https://www.wagslane.dev/index.xml";
+export async function handlerAgg(cmdName: string, ...args: string[]) {
+  if (args.length !== 1) {
+    throw new Error(`usage: ${cmdName} <duration (1m, 1h, etc.)>`);
+  }
 
-  const rssFeedData = await fetchFeed(feedURL);
+  const time_between_reqs = args[0];
+  const time_between_reqs_ms = parseDuration(time_between_reqs);
+
+  console.log(`Collecting feeds every ${formatDuration(time_between_reqs_ms)}`);
+  console.log();
+
+  await scrapeFeeds().catch(handleError);
+
+  const interval = setInterval(() => {
+    scrapeFeeds().catch(handleError);
+  }, time_between_reqs_ms);
+
+  await new Promise<void>((resolve) => {
+    process.on("SIGINT", () => {
+      console.log("Shutting down feed aggregator...");
+      clearInterval(interval);
+      resolve();
+    });
+  });
+}
+
+export async function scrapeFeeds() {
+  const nextFeed = await getNextFeedToFetch();
+
+  if (!nextFeed) {
+    console.log("No feeds to fetch.");
+    return;
+  }
+
+  // fetch the feed using the url
+  const rssFeedData = await fetchFeed(nextFeed.url);
 
   if (!rssFeedData) {
     throw new Error("RSS Feed was undefined");
   }
 
-  const rssFeedDataString = JSON.stringify(rssFeedData, null, 2);
-  console.log(rssFeedDataString);
+  // mark the feed as fetched
+  await markFeedFetched(nextFeed.id);
+
+  for (const item of rssFeedData.channel.item) {
+    console.log(`RSS Item Title: ${item.title}`);
+  }
+}
+
+function parseDuration(durationStr: string): number {
+  const regex = /^(\d+)(ms|s|m|h)$/;
+  const match = durationStr.match(regex);
+
+  if (!match) {
+    throw new Error(`Invalid duration string: ${durationStr}`);
+  }
+
+  const value = Number(match[1]);
+  const unit = match[2];
+
+  switch (unit) {
+    case "ms":
+      return value;
+    case "s":
+      return value * 1000;
+    case "m":
+      return value * 60_000;
+    case "h":
+      return value * 3_600_000;
+    default:
+      throw new Error(`Unknown unit: ${unit}`);
+  }
+}
+
+function formatDuration(ms: number): string {
+  const totalSeconds = Math.floor(ms / 1000);
+
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return `${hours}h${minutes}m${seconds}s`;
+}
+
+function handleError(err: unknown) {
+  console.error("Error while scraping feeds:", err);
 }
