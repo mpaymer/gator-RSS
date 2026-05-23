@@ -14,6 +14,7 @@ import {
   handlerUnfollowFeed,
 } from "./commands/feed_follows";
 import { middlewareLoggedIn } from "./lib/loginMiddleware";
+import { handlerBrowse } from "./commands/browse";
 
 async function main() {
   const rootArgs: string[] = process.argv.slice(2);
@@ -44,6 +45,7 @@ async function main() {
     "unfollow",
     middlewareLoggedIn(handlerUnfollowFeed),
   );
+  registerCommand(cmdRegistry, "browse", middlewareLoggedIn(handlerBrowse));
 
   try {
     await runCommand(cmdRegistry, cmdName, ...cmdArgs);

@@ -1,4 +1,5 @@
 import { getNextFeedToFetch, markFeedFetched } from "src/lib/db/queries/feeds";
+import { createPost } from "src/lib/db/queries/posts";
 import { fetchFeed } from "src/lib/rss";
 
 export async function handlerAgg(cmdName: string, ...args: string[]) {
@@ -46,7 +47,25 @@ export async function scrapeFeeds() {
   await markFeedFetched(nextFeed.id);
 
   for (const item of rssFeedData.channel.item) {
-    console.log(`RSS Item Title: ${item.title}`);
+    // Make sure published date can be stored in proper format
+    const pubDate = parseDate(item.pubDate);
+
+    if (!pubDate) {
+      // log and skip
+      console.warn(
+        `Skipping post "${item.title}": Invalid date format "${item.pubDate}`,
+      );
+      continue;
+    }
+
+    // save post to database
+    await createPost(
+      item.title,
+      item.link,
+      item.description,
+      pubDate,
+      nextFeed.id,
+    );
   }
 }
 
@@ -87,4 +106,14 @@ function formatDuration(ms: number): string {
 
 function handleError(err: unknown) {
   console.error("Error while scraping feeds:", err);
+}
+
+function parseDate(dateString: string) {
+  if (!dateString) {
+    return null;
+  }
+
+  const date = new Date(dateString);
+
+  return isNaN(date.getTime()) ? null : date;
 }
