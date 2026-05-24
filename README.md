@@ -217,5 +217,5 @@ If you want to clear out the database and get a fresh start, you can run the com
 npm run start reset
 ```
 
-    [!warning]
-    This command will delete all records in the entire database, including all users.
+> [!WARNING]
+> This command will delete all records in the entire database, including all users.
