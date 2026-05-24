@@ -20,7 +20,7 @@ To get started with Gator, you will need to have the following on your machine:
 1. A copy of this repository on your machine (you will need to build this project from source).
 
 ```sh
-git clone "add url here later"
+git clone "https://github.com/mpaymer/gator-RSS.git"
 ```
 
 2. Node installed. This project will work for node version 22.15.0 or below. I recommend using [NVM](https://github.com/nvm-sh/nvm) with a `.nvmrc` file in the root of the project with the following snippet of text:
